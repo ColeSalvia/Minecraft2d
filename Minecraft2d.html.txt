@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MiniCraft 2D</title>
+  <style>
+    body { margin:0; background:#87ceeb; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif; }
+    #game { display:grid; grid-template-columns:repeat(16,40px); grid-template-rows:repeat(16,40px); gap:1px; background:#555; }
+    .block { width:40px; height:40px; cursor:pointer; }
+    .air { background:#87ceeb; }
+    .dirt { background:#8B4513; }
+    .grass { background:#00cc00; }
+    .stone { background:#888888; }
+    .water { background:#1E90FF; }
+    .player { border:2px solid yellow; }
+    #palette { margin-top:10px; display:flex; gap:5px; }
+    .palette-block { width:40px; height:40px; cursor:pointer; border:2px solid black; }
+  </style>
+</head>
+<body>
+<div>
+  <div id="game"></div>
+  <div id="palette">
+    <div class="palette-block dirt" data-type="dirt"></div>
+    <div class="palette-block grass" data-type="grass"></div>
+    <div class="palette-block stone" data-type="stone"></div>
+    <div class="palette-block water" data-type="water"></div>
+    <div class="palette-block air" data-type="air"></div>
+  </div>
+</div>
+
+<script>
+const game = document.getElementById('game');
+const rows = 16;
+const cols = 16;
+let blocks = [];
+let selectedBlock = 'dirt';
+
+// Create grid
+for(let r=0; r<rows; r++){
+  blocks[r]=[];
+  for(let c=0; c<cols; c++){
+    let block = document.createElement('div');
+    block.classList.add('block','air');
+    block.dataset.row = r;
+    block.dataset.col = c;
+    block.addEventListener('click',()=>{
+      if(playerRow===r && playerCol===c) return;
+      block.className='block '+selectedBlock;
+    });
+    game.appendChild(block);
+    blocks[r][c]=block;
+  }
+}
+
+// Player position
+let playerRow = 8;
+let playerCol = 8;
+blocks[playerRow][playerCol].classList.add('player');
+
+// Palette selection
+document.querySelectorAll('.palette-block').forEach(p=>{
+  p.addEventListener('click',()=>{
+    selectedBlock = p.dataset.type;
+  });
+});
+
+// Move player
+document.addEventListener('keydown', e=>{
+  blocks[playerRow][playerCol].classList.remove('player');
+  if(e.key==='ArrowUp' && playerRow>0) playerRow--;
+  if(e.key==='ArrowDown' && playerRow<rows-1) playerRow++;
+  if(e.key==='ArrowLeft' && playerCol>0) playerCol--;
+  if(e.key==='ArrowRight' && playerCol<cols-1) playerCol++;
+  blocks[playerRow][playerCol].classList.add('player');
+});
+</script>
+</body>
+</html>
